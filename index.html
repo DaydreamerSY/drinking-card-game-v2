@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0216">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Drinking card game: bốc bài, làm theo, uống có trách nhiệm. Càng chơi càng xỉn.">
+  <title>Drinking Card Game</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <link rel="preload" href="assets/fonts/mota.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cinzel-vn-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/card.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/img/play.webp" as="image" type="image/webp">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- shared icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-glass" viewBox="0 0 24 32">
+        <path d="M3 3h18l-2.2 25.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-mug" viewBox="0 0 64 64">
+        <path d="M12 16h30v38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M42 24h6a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-6" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        <path d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M21 26v24M33 26v24" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 64 64">
+        <path d="M32 54S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 31-24 31z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M32 44c-3-6 6-9 1-17-1 5-6 6-6 11 0 3 2 5 5 6z" fill="currentColor" opacity=".8"/>
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.9l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.9l-2-1.8 1.7-2.9 2.5.9 1.6-.9z"/>
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app" data-screen="home">
+    <div class="bg" id="bg" aria-hidden="true"></div>
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+    <!-- ===== HOME ===== -->
+    <section class="screen home" id="home" aria-label="Màn hình chính">
+      <button class="play-btn" id="btnPlay" aria-label="Bắt đầu chơi">
+        <img src="assets/img/play.webp" alt="" width="520" height="453" decoding="async">
+      </button>
+      <div class="home-actions">
+        <button class="neon-btn" id="btnResume" hidden>Chơi tiếp ván trước</button>
+      </div>
+      <p class="home-note">Chơi vui, uống có trách nhiệm.<br>Đã uống rượu bia, không lái xe.</p>
+      <button class="icon-btn home-settings" id="btnHomeSettings" aria-label="Cài đặt">
+        <svg><use href="#i-gear"/></svg>
+      </button>
+    </section>
+
+    <!-- ===== SETUP: tolerance + packs ===== -->
+    <section class="screen setup" id="setup" aria-labelledby="setupTitle">
+      <div class="setup-inner">
+        <h1 class="neon-title" id="setupTitle">Lên kèo!</h1>
+        <h2 class="setup-h2">Chế độ</h2>
+        <div class="mode-list" id="modeList" role="radiogroup" aria-label="Chế độ chơi">
+          <button class="mode" role="radio" data-mode="group" aria-checked="true">
+            <b>Nhóm bạn</b><small>Bốc bài cùng cả hội</small>
+          </button>
+          <button class="mode hot" role="radio" data-mode="toinai" aria-checked="false">
+            <b>Tới nái 18+ <span aria-hidden="true">😈</span></b><small>Chỉ dành cho cặp đôi (hoặc nhóm)</small>
+          </button>
+        </div>
+        <p class="mode-note" id="modeNote" hidden>
+          Luật vàng: ai cũng có quyền nói "không" bằng cách uống. Không ép, không quay phim.
+          Chơi nhóm thì "người ấy" là người bạn chọn khi bốc lá.
+        </p>
+        <h2 class="setup-h2">Tửu lượng của bàn</h2>
+        <p class="setup-sub">Càng yếu thì càng nhanh xỉn, bài cũng nhẹ đô hơn.</p>
+        <div class="tol-list" id="tolList" role="radiogroup" aria-label="Tửu lượng"></div>
+        <div id="packBox">
+          <h2 class="setup-h2">Gói bài</h2>
+          <div class="pack-list" id="packList"></div>
+        </div>
+        <div class="setup-actions">
+          <button class="neon-btn ghost" id="btnSetupBack">Quay lại</button>
+          <button class="neon-btn hot" id="btnStart">Chia bài!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GAME ===== -->
+    <section class="screen game" id="game" aria-label="Bàn chơi">
+      <div class="stage" id="stage">
+        <header class="topbar">
+          <button class="back-btn" id="btnBack" aria-label="Về màn hình chính">
+            <img src="assets/img/back.webp" alt="" width="160" height="127" decoding="async">
+          </button>
+          <button class="meter" id="meter" aria-label="Độ xỉn">
+            <svg class="meter-glass" viewBox="0 0 24 32" aria-hidden="true">
+              <defs><clipPath id="glassClip"><path d="M3 3h18l-2.2 25.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/></clipPath></defs>
+              <g clip-path="url(#glassClip)">
+                <rect class="meter-beer" id="meterBeer" x="0" y="0" width="24" height="32"/>
+              </g>
+              <use href="#i-glass"/>
+            </svg>
+            <span class="meter-text"><b id="meterLabel">Tỉnh như sáo</b><small id="meterSub">Độ xỉn 0%</small></span>
+          </button>
+          <div class="top-right">
+            <button class="icon-btn" id="btnHistory" aria-label="Các lá đã chơi"><svg><use href="#i-list"/></svg></button>
+            <button class="icon-btn" id="btnSettings" aria-label="Cài đặt"><svg><use href="#i-gear"/></svg></button>
+          </div>
+        </header>
+
+        <main class="table" id="table">
+          <div class="pile" id="pile"></div>
+        </main>
+
+        <footer class="game-foot">
+          <span class="counter" id="counter">1 / 1</span>
+          <span class="hint" id="hint">Chạm để lật bài</span>
+          <button class="next-btn" id="btnNext" aria-label="Lá tiếp theo">›</button>
+        </footer>
+      </div>
+      <div class="sr-only" aria-live="polite" id="live"></div>
+    </section>
+
+    <!-- ===== END ===== -->
+    <section class="screen end" id="end" aria-labelledby="endTitle">
+      <div class="end-inner">
+        <h1 class="neon-title" id="endTitle">Hết bài rồi!</h1>
+        <p class="end-stats" id="endStats"></p>
+        <div class="setup-actions">
+          <button class="neon-btn ghost" id="btnEndHome">Trang chủ</button>
+          <button class="neon-btn hot" id="btnEndAgain">Ván mới</button>
+        </div>
+        <p class="home-note">Về nhà an toàn nhé. Đã uống rượu bia, không lái xe!</p>
+      </div>
+    </section>
+
+    <!-- drunk overlays: cheap, opacity/transform only -->
+    <div class="vignette" id="vignette" aria-hidden="true"></div>
+    <div class="tint" id="tint" aria-hidden="true"></div>
+    <div class="lids" id="lids" aria-hidden="true"><i></i><i></i></div>
+    <div class="burp" id="burp" aria-hidden="true"></div>
+
+    <!-- ===== SHEETS ===== -->
+    <div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+      <div class="sheet-card">
+        <header class="sheet-head">
+          <h2 id="settingsTitle">Cài đặt</h2>
+          <button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-x"/></svg></button>
+        </header>
+        <div class="set-row">
+          <div>
+            <b>Hiệu ứng xỉn</b>
+            <small>Giảm nếu ai đó dễ chóng mặt</small>
+          </div>
+          <div class="seg" id="fxSeg" role="radiogroup" aria-label="Hiệu ứng xỉn">
+            <button data-v="1" role="radio">Đầy đủ</button>
+            <button data-v="0.45" role="radio">Nhẹ</button>
+            <button data-v="0" role="radio">Tắt</button>
+          </div>
+        </div>
+        <label class="set-row">
+          <div><b>Rung khi lật bài</b><small>Trên điện thoại hỗ trợ</small></div>
+          <input type="checkbox" class="switch" id="optVibrate">
+        </label>
+        <label class="set-row">
+          <div><b>Giữ màn hình sáng</b><small>Khi đang chơi</small></div>
+          <input type="checkbox" class="switch" id="optWake">
+        </label>
+        <div class="set-row col">
+          <div><b>Nội dung bài</b><small id="contentInfo">...</small></div>
+          <button class="neon-btn small" id="btnUpdate">Cập nhật từ Google Sheet</button>
+        </div>
+        <div class="set-row" id="rowQuit">
+          <div><b>Kết thúc ván này</b><small>Ván đang chơi sẽ bị xóa</small></div>
+          <button class="neon-btn small danger" id="btnQuit">Kết thúc</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet" id="history" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
+      <div class="sheet-card tall">
+        <header class="sheet-head">
+          <h2 id="historyTitle">Các lá đã chơi</h2>
+          <button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-x"/></svg></button>
+        </header>
+        <ol class="history-list" id="historyList"></ol>
+      </div>
+    </div>
+
+    <div class="sheet center" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody" hidden>
+      <div class="sheet-card">
+        <h2 class="confirm-title" id="confirmTitle"></h2>
+        <p class="confirm-body" id="confirmBody"></p>
+        <div class="setup-actions">
+          <button class="neon-btn ghost" id="confirmNo">Thôi</button>
+          <button class="neon-btn hot" id="confirmYes">Đồng ý</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript><p class="noscript">Game cần bật JavaScript để chơi.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

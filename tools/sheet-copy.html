@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copy content to Google Sheet</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; background: #12041f; color: #fff; padding: 24px; }
+    button { font: inherit; padding: 12px 18px; margin: 6px 8px 6px 0; border-radius: 10px; border: 2px solid #ff4fd8; background: #26083f; color: #fff; cursor: pointer; }
+    #status { margin-top: 16px; color: #3ef2ff; }
+    code { color: #ffd23f; }
+  </style>
+</head>
+<body>
+  <h1>Copy nội dung để dán vào Google Sheet</h1>
+  <p>Chạy server local ở thư mục gốc dự án (<code>python -m http.server</code>), mở trang này, bấm nút rồi dán (Ctrl+V) vào ô A1 của tab tương ứng.</p>
+  <button data-file="../content/cards.csv">Copy cards.csv (tab Contents)</button>
+  <button data-file="../content/review-log.csv">Copy review-log.csv (tab Review)</button>
+  <p id="status"></p>
+  <script type="module">
+    import { parseCSV } from "../js/content.js";
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    for (const b of document.querySelectorAll("button")) {
+      b.addEventListener("click", async () => {
+        const status = document.getElementById("status");
+        try {
+          const text = await (await fetch(b.dataset.file, { cache: "no-store" })).text();
+          const rows = parseCSV(text).filter((r) => r.length > 1 || r[0]);
+          const html = "<table>" + rows.map((r) => "<tr>" + r.map((c) => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+          const tsv = rows.map((r) => r.map((c) => c.replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+          await navigator.clipboard.write([new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([tsv], { type: "text/plain" }),
+          })]);
+          status.textContent = `Đã copy ${rows.length} dòng x ${rows[0].length} cột từ ${b.dataset.file}`;
+          window.copied = { file: b.dataset.file, rows: rows.length, cols: rows[0].length };
+        } catch (err) {
+          status.textContent = "Lỗi: " + err.message;
+          window.copied = { error: err.message };
+        }
+      });
+    }
+  </script>
+</body>
+</html>
