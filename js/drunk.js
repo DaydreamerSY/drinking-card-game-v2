@@ -45,6 +45,14 @@ const STAGES = {
     [0.75, "Mất kiểm soát"],
     [0.92, "Tới nái!"],
   ],
+  couple: [
+    [0.0, "Còn e thẹn"],
+    [0.15, "Liếc mắt đưa tình"],
+    [0.35, "Nóng người"],
+    [0.55, "Hừng hực"],
+    [0.75, "Hết kiềm chế"],
+    [0.92, "Lâm trận!"],
+  ],
 };
 
 export function drunkLevel(revealed, tol) {

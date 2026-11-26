@@ -8,18 +8,21 @@ export const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edi
 const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(SHEET_TAB)}`;
 
 export const CATEGORIES = ["Ai mà", "Chỉ định", "Cả bàn", "Minigame", "Thử thách", "Thật lòng", "Luật", "Giải lao"];
-export const PACKS = ["Cơ bản", "Công sở", "18+", "Tới nái"];
+export const PACKS = ["Cơ bản", "Công sở", "18+", "Tới nái", "Couple"];
 export const GROUP_PACKS = ["Cơ bản", "Công sở", "18+"];
-export const TOINAI_PACKS = ["Tới nái", "18+"];
+export const MODE_PACKS = {
+  toinai: ["Tới nái", "18+"], // couples or groups
+  couple: ["Couple", "Tới nái"], // couples only: no group-oriented cards
+};
 
 /** card = { t: text, l: level 1-5, c: category, p: pack } */
 function fromRow([t, l, c, p]) {
   return { t, l, c, p };
 }
 
-export async function loadInitialContent() {
+export async function loadInitialContent(bundledOnly = false) {
   const cached = load("content");
-  if (cached && Array.isArray(cached.cards) && cached.cards.length > 20) {
+  if (!bundledOnly && cached && Array.isArray(cached.cards) && cached.cards.length > 20) {
     return { ...cached, cards: cached.cards.map(fromRow) };
   }
   const res = await fetch("data/cards.json");

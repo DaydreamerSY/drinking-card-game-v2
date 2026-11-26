@@ -9,7 +9,7 @@ Columns of cards.csv / the sheet
   Content   card text. Text between ||...|| is a hidden answer (tap to reveal)
   Level     "độ đô" 1-5: 1 khởi động nhẹ ... 5 max đô (cạn ly, bí mật sâu, thử thách táo bạo)
   Category  Ai mà | Chỉ định | Cả bàn | Minigame | Thử thách | Thật lòng | Luật | Giải lao
-  Pack      Cơ bản | Công sở | 18+
+  Pack      Cơ bản | Công sở | 18+ | Tới nái | Couple
   Status    giữ | sửa | mới  (for reviewing only, the game ignores it)
 
 Run: python tools/build_content.py
@@ -23,9 +23,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 AI, CD, CB, MG, TT, TL, LU, GL = (
     "Ai mà", "Chỉ định", "Cả bàn", "Minigame", "Thử thách", "Thật lòng", "Luật", "Giải lao")
-B, O, X, N = "Cơ bản", "Công sở", "18+", "Tới nái"
+B, O, X, N, C = "Cơ bản", "Công sở", "18+", "Tới nái", "Couple"
 CATEGORIES = [AI, CD, CB, MG, TT, TL, LU, GL]
-PACKS = [B, O, X, N]
+PACKS = [B, O, X, N, C]
 
 KEEP = "="  # keep the old text as is
 
@@ -724,6 +724,79 @@ NEW = [
     ("Bạn từng \"diễn\" cho người ấy vui chưa? Thú nhận hoặc uống 3 ly", 5, TL, N),
     ("Kể về lần \"nóng\" nhất của hai người, chỉ được dùng đúng 3 từ. Không kể thì uống 3 ly", 5, TL, N),
     ("Thẻ Mệnh Lệnh: người ấy được ra cho bạn 1 yêu cầu (an toàn, không quay phim) trong 1 phút. Từ chối thì uống 3 ly", 5, LU, N),
+
+    # ---------- Couple (18+, chỉ dành cho cặp đôi) ----------
+    # dùng tiếng lóng thay cho từ nhạy cảm: "chuyện ấy", "mây mưa", "lâm trận", "hiệp",
+    # "áo mưa", "cậu nhỏ/cô bé", tên tư thế dân gian (truyền giáo, cưỡi ngựa, úp thìa, tiên ông vác cày...)
+    ("Thẻ Áo Mưa: ai đang mang theo \"áo mưa\" được miễn uống lá này. An toàn là trên hết!", 1, LU, C),
+    ("So tay với người ấy. Tay ai nóng hơn thì người đó uống", 1, MG, C),
+    ("Ai hủy kèo bạn bè chỉ để ở nhà \"tình cảm\" với người ấy thì uống", 1, AI, C),
+    ("Giải lao: hai đứa nói cho nhau 1 điều mình biết ơn trong mối quan hệ này", 1, GL, C),
+    ("Giải lao: uống 1 ly nước lọc. Đêm còn dài lắm!", 1, GL, C),
+    ("Giải lao: kiểm tra \"áo mưa\" trong ví. Có thì tốt, không có thì ghé tiệm thuốc trên đường về!", 1, GL, C),
+
+    ("Ai là người hay rủ \"chuyện ấy\" trước thì uống", 2, AI, C),
+    ("Ai từng nhắn \"tối nay qua nhà anh/em nhé\" ngay trong giờ làm thì uống", 2, AI, C),
+    ("Chỉ ra chỗ trên người người ấy mà bạn thích hôn nhất (nói thôi, chưa làm!). Không chỉ thì uống", 2, TL, C),
+    ("Kể 1 lần người ấy làm bạn \"rạo rực\" ngay giữa chốn đông người, hoặc uống 1 ly", 2, TL, C),
+    ("Màn dạo đầu: bạn thích dài hay ngắn? Trả lời trong 3 giây, hoặc uống", 2, TL, C),
+    ("Món đồ ngủ nào của người ấy làm bạn mê nhất? Khai hoặc uống 1 ly", 2, TL, C),
+    ("Thẻ Mật Khẩu: đặt 1 mật khẩu bí mật cho \"tối nay\". Ai lỡ nói ra trước khi về nhà thì uống 2 ly", 2, LU, C),
+    ("Thẻ Biệt Danh Phòng The: đặt cho người ấy 1 biệt danh chỉ dùng trong phòng ngủ và gọi như vậy đến hết game. Quên thì uống", 2, LU, C),
+
+    ("Đoán tư thế tủ của người ấy: truyền giáo, cưỡi ngựa hay úp thìa? Sai thì bạn uống, đúng thì người ấy uống", 3, MG, C),
+    ("Diễn tả 1 tư thế bằng 2 bàn tay, người ấy đoán tên. Đoán sai thì người ấy uống", 3, MG, C),
+    ("Thì thầm tên 1 tư thế vào tai người ấy. Người ấy đỏ mặt thì người ấy uống, không thì bạn uống", 3, MG, C),
+    ("Bật đèn hay tắt đèn? Đếm 1-2-3 cùng trả lời. Giống nhau thì được miễn, khác nhau thì cùng uống", 3, MG, C),
+    ("Nhìn nhau và từ từ tiến lại gần. Ai hôn trước là thua, uống 1 ly", 3, MG, C),
+    ("Viết lên lưng người ấy bằng đầu ngón tay 1 việc muốn làm tối nay. Người ấy đọc sai thì uống", 3, MG, C),
+    ("Để người ấy vỗ \"vòng 3\" của bạn 1 cái, hoặc bạn uống 1 ly", 3, TT, C),
+    ("Khen \"body\" người ấy 3 câu, câu sau phải \"mặn\" hơn câu trước. Bí thì uống", 3, TT, C),
+    ("Massage thắt lưng cho người ấy 1 phút, tay không được \"đi lạc\". Lạc là uống", 3, TT, C),
+    ("Cởi áo khoác hoặc áo ngoài, đưa người ấy giữ đến hết game. Không cởi thì uống 2 ly", 3, TT, C),
+    ("Sáng sớm hay đêm khuya: bạn thích \"lâm trận\" lúc nào hơn? Trả lời hoặc uống 1 ly", 3, TL, C),
+    ("Bạn muốn người ấy mặc gì khi \"lâm trận\"? Nói hoặc uống 1 ly", 3, TL, C),
+    ("Ai từng giả vờ ngủ để né \"chuyện ấy\" thì uống", 3, AI, C),
+    ("Ai từng mất ngủ vì \"thèm\" người ấy thì uống", 3, AI, C),
+    ("Ai từng thuê phòng nghỉ \"theo giờ\" thì uống", 3, AI, C),
+    ("Thẻ Cấm Chạm: đến hết 3 lá tiếp theo, ai chạm vào người kia trước thì uống", 3, LU, C),
+    ("Thẻ Hơi Thở: đến hết game, mỗi lần bạn uống thì phải thổi nhẹ vào gáy người ấy", 3, LU, C),
+    ("Thẻ Phiếu Bé Ngoan: giữ lá này, tối nay đổi được 1 điều ước \"người lớn\" với người ấy", 3, LU, C),
+
+    ("Tư thế tiên ông vác cày: hai đứa thử chưa? Rồi thì cùng uống, chưa thì... hẹn tối nay", 4, CB, C),
+    ("Đếm 1-2-3, cùng nói tên tư thế yêu thích. Trùng nhau thì được miễn, khác nhau thì cùng uống", 4, MG, C),
+    ("Bịt mắt người ấy rồi hôn lên 3 chỗ bất kỳ (trừ môi). Người ấy đoán sai chỗ nào thì uống 1 ngụm chỗ đó", 4, MG, C),
+    ("Kể tên 3 tư thế bạn muốn thử, phải dùng tên \"dân gian\" (vd: tiên ông vác cày, cưỡi ngựa, hoa sen...). Không kể được thì uống 2 ly", 4, TL, C),
+    ("Chấm điểm \"phong độ\" lần gần nhất của người ấy trên thang 10. Dưới 8 thì người ấy uống, từ 8 trở lên thì bạn uống", 4, TL, C),
+    ("Nơi \"liều\" nhất hai đứa từng \"mây mưa\" là ở đâu? Khai hoặc uống 2 ly", 4, TL, C),
+    ("Nơi bạn muốn \"mây mưa\" nhất mà chưa dám thử là đâu? Nói hoặc uống 2 ly", 4, TL, C),
+    ("Kể giấc mơ \"người lớn\" gần nhất có người ấy, hoặc uống 2 ly", 4, TL, C),
+    ("Điều gì của người ấy khi \"lên giường\" làm bạn mê nhất? Nói hoặc uống 2 ly", 4, TL, C),
+    ("Nói to tên tư thế \"tủ\" của hai đứa, hoặc cả hai cùng uống", 4, CB, C),
+    ("Cởi 1 món đồ trên người người ấy bằng... răng (nếu người ấy đồng ý), hoặc uống 2 ly", 4, TT, C),
+    ("Ngồi lên đùi người ấy, mặt đối mặt, 1 phút không được cười. Cười thì uống", 4, TT, C),
+    ("Cắn nhẹ vành tai người ấy, hoặc uống 2 ly", 4, TT, C),
+    ("Nói 1 câu \"dirty talk\" vào tai người ấy, hoặc uống 2 ly", 4, TT, C),
+    ("Để người ấy chọn 1 chỗ trên người bạn để hôn (nếu bạn đồng ý). Không cho thì bạn uống 2 ly", 4, TT, C),
+    ("Ai từng ngủ quên ngay giữa màn dạo đầu thì uống 2 ly", 4, AI, C),
+    ("Ai từng bị hàng xóm \"góp ý\" vì quá ồn thì uống 2 ly", 4, AI, C),
+    ("Ai từng mặc nội y \"đặc biệt\" chỉ để người ấy xem thì uống", 4, AI, C),
+    ("Hai đứa từng xem \"phim người lớn\" cùng nhau thì cùng uống", 4, CB, C),
+    ("Thẻ Phụ Kiện: đến hết 3 lá tiếp theo, ai không làm được thì tháo 1 phụ kiện thay vì uống (tối đa 3 món!)", 4, LU, C),
+
+    ("Kỷ lục số \"hiệp\" của hai đứa trong 1 đêm là mấy? Khai thật, hoặc uống đúng bằng số đó... ngụm", 5, TL, C),
+    ("Kể lần đầu hai đứa \"mây mưa\": ai chủ động, ở đâu? Khai hoặc cùng uống 2 ly", 5, TL, C),
+    ("Điều gì bạn muốn người ấy làm nhiều hơn khi \"lên giường\"? Nói hoặc uống 2 ly", 5, TL, C),
+    ("Kể 1 \"tưởng tượng phòng the\" bạn chưa từng nói với người ấy, hoặc uống 3 ly", 5, TL, C),
+    ("Chỉ cho người ấy 1 \"điểm G\" mới trên cơ thể bạn, hoặc uống 2 ly", 5, TL, C),
+    ("Kể 1 món \"đồ chơi người lớn\" bạn muốn hai đứa thử, hoặc uống 2 ly", 5, TL, C),
+    ("Đặt biệt danh cho \"cậu nhỏ\" hoặc \"cô bé\" của người ấy. Người ấy không ưng thì bạn uống", 5, TT, C),
+    ("Diễn lại vẻ mặt người ấy lúc \"lên đỉnh\". Người ấy công nhận giống thì người ấy uống, không thì bạn uống", 5, TT, C),
+    ("Hôn kiểu Pháp 10 giây (nếu cả hai đồng ý), hoặc cạn ly", 5, TT, C),
+    ("Hôn lên \"vòng 1\" của người ấy qua lớp áo (nếu người ấy đồng ý), hoặc uống 2 ly", 5, TT, C),
+    ("Để lại 1 dấu hôn ở chỗ kín đáo trên người người ấy (nếu người ấy đồng ý), hoặc uống 2 ly", 5, TT, C),
+    ("Ngậm 1 ngụm rồi mớm sang cho người ấy (nếu cả hai đồng ý), hoặc mỗi người 2 ly", 5, TT, C),
+    ("Thẻ Ra Lệnh: người ấy được ra 1 \"yêu cầu phòng the\" để thực hiện khi về nhà. Từ chối thì uống 3 ly", 5, LU, C),
 ]
 
 

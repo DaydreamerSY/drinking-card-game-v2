@@ -41,14 +41,20 @@ function frontHTML(card) {
   return `
     <span class="chip">${esc(card.c)}</span>
     <p class="card-text ${lenClass(text.length)}"><span>${esc(text)}${spoiler ? "<br>" + spoiler : ""}</span></p>
-    <div class="level"><span>ĐỘ ĐÔ</span><i>${glasses(card.l)}</i></div>`;
+    <div class="level"><span>ĐỘ ĐÔ</span><i>${glasses(card.l)}</i></div>
+    <div class="kiss" aria-hidden="true"><svg viewBox="0 0 64 40"><use href="#i-lips"/></svg></div>`;
 }
 
-const backHTML = (mode) => mode === "toinai"
-  ? `<div class="back-emblem"><svg viewBox="0 0 64 64"><use href="#i-heart"/></svg></div>
-     <div class="back-word">TỚI NÁI</div>`
-  : `<div class="back-emblem"><svg viewBox="0 0 64 64"><use href="#i-mug"/></svg></div>
-     <div class="back-word">DZÔ!</div>`;
+const BACKS = {
+  group: ["i-mug", "DZÔ!"],
+  toinai: ["i-heart", "TỚI NÁI"],
+  couple: ["i-lips", "ĐÔI TA"],
+};
+const backHTML = (mode) => {
+  const [icon, word] = BACKS[mode] || BACKS.group;
+  return `<div class="back-emblem"><svg viewBox="0 0 64 64"><use href="#${icon}"/></svg></div>
+     <div class="back-word">${word}</div>`;
+};
 
 class CardView {
   constructor(card, index, mode) {
@@ -80,9 +86,9 @@ class CardView {
     this.lastInner = "";
   }
 
-  render(jx = 0, jy = 0) {
+  render(jx = 0, jy = 0, mul = 1) {
     const s = this.s;
-    const sc = s.sc * (1 + s.lift);
+    const sc = s.sc * (1 + s.lift) * mul;
     const tr = `translate3d(${(s.x + jx).toFixed(1)}px,${(s.y + jy - s.lift * 160).toFixed(1)}px,0) rotate(${s.r.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
     if (tr !== this.last) { this.el.style.transform = tr; this.last = tr; }
     const ti = `rotateX(${s.tx.toFixed(2)}deg) rotateY(${(s.fa + s.ty).toFixed(2)}deg)`;
@@ -140,6 +146,10 @@ export class CardController {
     while (this.views.length < DEPTH && this.index + this.views.length < this.deck.length) {
       const i = this.index + this.views.length;
       const v = new CardView(this.deck[i], i, this.mode);
+      // alternate sides more often than not, so the pile never looks biased one way
+      const side = Math.random() < 0.7 ? -Math.sign(this.lastMessy || 1) : Math.sign(this.lastMessy || 1);
+      v.messy = side * rand(0.35, 1);
+      this.lastMessy = v.messy;
       const k = this.views.length;
       this.pile.prepend(v.el); // lower cards first in DOM => behind
       this.views.push(v);
@@ -161,7 +171,7 @@ export class CardController {
     const e = drunk.e;
     v.t.x = k * v.messy * (3 + 10 * e);
     v.t.y = k * 7;
-    v.t.r = k === 0 ? v.messy * 1.5 * e : v.messy * (2 + 9 * e) + (k % 2 ? 2 : -2);
+    v.t.r = k === 0 ? v.messy * (0.6 + 1.5 * e) : v.messy * (2.5 + 9 * e);
     v.t.sc = 1 - k * 0.035;
     v.t.tx = 0; v.t.ty = 0;
     if (v.mode !== "flip" && v.mode !== "drag") v.mode = "settle";
@@ -244,17 +254,18 @@ export class CardController {
       return;
     }
     // little nudge so it feels alive, and remind how to continue
-    v.v.r += 120;
+    v.v.r += (Math.random() < 0.5 ? -1 : 1) * 120;
     this.onHint?.("Vuốt lá bài đi để bốc lá tiếp theo");
   }
 
   // ---------------------------------------------------------------- actions
-  /** primary action for keyboard / next button */
-  next(dir = 1) {
+  /** primary action for keyboard / next button; dir 0 = random side */
+  next(dir = 0) {
     const v = this.top;
     if (!v || v.mode === "flip") return;
     if (!v.front) return this.flip();
-    this.throwCard(v, dir * 1700, -rand(200, 600), rand(-50, 50));
+    if (!dir) dir = Math.random() < 0.5 ? -1 : 1;
+    this.throwCard(v, dir * rand(1400, 1900), rand(-700, 250), rand(-50, 50));
   }
 
   flip() {
@@ -268,9 +279,14 @@ export class CardController {
       segs.push({ from: null, to: 0, dur: 0.42, ease: easeOutBounce, burp: "Lật hụt!" });
       segs.push({ pause: 0.12 });
     }
+    const adult = this.mode !== "group";
+    if (adult && !fumble) {
+      segs.push({ from: 0, to: rand(28, 42), dur: 0.34, ease: easeOutQuad, tease: true });
+      segs.push({ pause: 0.2 + 0.15 * Math.random() });
+    }
     const spins = e > 0.45 && Math.random() < Math.min(0.6, (e - 0.45) * 1.3) ? 1 : 0;
     const final = 180 + 360 * spins;
-    segs.push({ from: 0, to: final, dur: 0.46 + 0.5 * e + spins * 0.25, ease: easeOutBack(1.1 + 2.6 * e), main: true });
+    segs.push({ from: null, to: final, dur: 0.46 + 0.5 * e + spins * 0.25, ease: easeOutBack(1.1 + 2.6 * e), main: true });
     v.flipPlan = {
       segs, seg: 0, t: 0,
       tiltX: rand(-1, 1) * 30 * e,
@@ -319,6 +335,13 @@ export class CardController {
     for (const v of this.flying) {
       const p = v.phys;
       p.t += dt;
+      if (this.mode !== "group" && !perf.lowPower) {
+        p.trail = (p.trail || 0) + dt;
+        if (p.trail > 0.035) {
+          p.trail = 0;
+          this.particles.emit(Math.random() < 0.7 ? "heart" : "sparkle", this.size.cx + v.s.x, this.size.cy + v.s.y);
+        }
+      }
       let step = dt;
       if (p.hicAt > 0 && p.t > p.hicAt && p.t < p.hicAt + p.hicDur) step = dt * 0.08;
       const n = Math.hypot(p.vx, p.vy) || 1;
@@ -357,10 +380,12 @@ export class CardController {
         this.stepFlip(v, dt);
       } else {
         if (this.spring(v, dt)) alive = true;
+        // 18+ modes: the top card "breathes" with the heartbeat
+        const breath = k === 0 && drunk.beat ? 1 + drunk.beat * (0.006 + 0.014 * e) : 1;
         if (k === 0 && v.front && e > 0.18 && !perf.lowPower) {
           // jitter of an unsteady hand while the card just sits there
-          v.render(Math.sin(t * 1.7) * 2.5 * e, Math.sin(t * 1.3 + 2) * 2 * e);
-        } else v.render();
+          v.render(Math.sin(t * 1.7) * 2.5 * e, Math.sin(t * 1.3 + 2) * 2 * e, breath);
+        } else v.render(0, 0, breath);
       }
     });
 

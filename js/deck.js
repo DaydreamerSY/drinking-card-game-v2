@@ -25,12 +25,12 @@ export function targetLevel(i, tol) {
   return base + wave;
 }
 
-export function buildDeck(allCards, tol, packs, seed = Date.now()) {
+export function buildDeck(allCards, tol, packs, { seed = Date.now(), baseWater = true } = {}) {
   const rnd = mulberry32(seed);
   const p = TOLERANCES[tol];
   const pool = allCards.filter((c) => packs.includes(c.p) && c.c !== "Giải lao");
   // generic water breaks always join; mode-specific ones only with their pack
-  const water = shuffle(allCards.filter((c) => c.c === "Giải lao" && (c.p === "Cơ bản" || packs.includes(c.p))), rnd);
+  const water = shuffle(allCards.filter((c) => c.c === "Giải lao" && (packs.includes(c.p) || (baseWater && c.p === "Cơ bản"))), rnd);
   const deck = [];
   let prevCat = null, prevCat2 = null;
   let sinceWater = 0;

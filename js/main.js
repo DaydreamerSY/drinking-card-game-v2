@@ -1,8 +1,8 @@
 import { load, save, remove, loadSettings, saveSettings } from "./store.js";
-import { loadInitialContent, fetchSheet, sameCards, GROUP_PACKS, TOINAI_PACKS } from "./content.js";
+import { loadInitialContent, fetchSheet, sameCards, GROUP_PACKS, MODE_PACKS } from "./content.js";
 import { buildDeck } from "./deck.js";
 import { TOLERANCES, drunkLevel, stageName } from "./drunk.js";
-import { Particles, Ambience, drunk } from "./fx.js";
+import { Particles, Ambience, drunk, isAdult } from "./fx.js";
 import { CardController } from "./cards.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,10 @@ const settings = loadSettings();
 drunk.scale = settings.fx;
 
 // ?xin=0.8 forces a minimum drunk level (handy to preview the effects)
-const FORCED_D = Math.min(1, Math.max(0, parseFloat(new URLSearchParams(location.search).get("xin")) || 0));
+// ?local=1 plays the bundled data/cards.json only (test content before it goes to the sheet)
+const params = new URLSearchParams(location.search);
+const FORCED_D = Math.min(1, Math.max(0, parseFloat(params.get("xin")) || 0));
+const LOCAL_ONLY = params.has("local");
 const currentD = () => (session ? Math.max(FORCED_D, drunkLevel(session.revealedCount, session.tol)) : 0);
 
 let content = null;
@@ -46,7 +49,7 @@ function updateHint() {
 // ------------------------------------------------------------------ effects
 const ambience = new Ambience({
   stage: $("stage"), bg: $("bg"), vignette: $("vignette"), tint: $("tint"),
-  lids: $("lids"), burp: $("burp"), meter: $("meter"), vibrate,
+  lids: $("lids"), burp: $("burp"), meter: $("meter"), heat: $("heat"), steam: $("steam"), vibrate,
 });
 const particles = new Particles($("fx"));
 const cards = new CardController({
@@ -83,10 +86,18 @@ function askConfirm(title, body, yes = "Đồng ý", no = "Thôi") {
 const ADULT_TITLE = "Chỉ dành cho người lớn";
 const ADULT_BODY = "Nội dung 18+ có đụng chạm và câu hỏi riêng tư. Mọi người đều trên 18 tuổi, và ai cũng được quyền từ chối bằng cách uống?";
 
+const THEME_COLOR = { group: "#0b0216", toinai: "#1a0210", couple: "#1c0414" };
+const MODE_NOTE = {
+  toinai: 'Chơi nhóm thì "người ấy" là người bạn chọn khi bốc lá.',
+  couple: "Chỉ dành cho 2 người đang yêu nhau. Mọi đụng chạm đều cần cả hai đồng ý.",
+};
+
 function applyMode(mode) {
   app.dataset.mode = mode;
+  if (isAdult(mode)) app.dataset.adult = "";
+  else delete app.dataset.adult;
   drunk.mode = mode;
-  document.querySelector('meta[name="theme-color"]').content = mode === "toinai" ? "#1a0210" : "#0b0216";
+  document.querySelector('meta[name="theme-color"]').content = THEME_COLOR[mode] || THEME_COLOR.group;
 }
 
 // ------------------------------------------------------------------ screens
@@ -131,14 +142,15 @@ function clearSession() {
 
 async function startGame() {
   const mode = settings.mode;
-  if (mode === "toinai" && !settings.adultOk) {
+  if (isAdult(mode) && !settings.adultOk) {
     if (!(await askConfirm(ADULT_TITLE, ADULT_BODY, "Cả bàn 18+", "Thôi"))) return;
     settings.adultOk = true;
     saveSettings(settings);
   }
   const tol = settings.tolerance;
-  const packs = mode === "toinai" ? TOINAI_PACKS : settings.packs.filter((p) => GROUP_PACKS.includes(p));
-  deck = buildDeck(content.cards, tol, packs);
+  const packs = MODE_PACKS[mode] || settings.packs.filter((p) => GROUP_PACKS.includes(p));
+  // couples get only their own water breaks; group-oriented ones ("cả bàn"...) would read oddly
+  deck = buildDeck(content.cards, tol, packs, { baseWater: mode !== "couple" });
   if (deck.length < 10) {
     toast("Chưa có đủ lá cho chế độ này. Vào Cài đặt > Cập nhật từ Google Sheet nhé!");
     return;
@@ -181,6 +193,7 @@ function onReveal(card, index) {
   updateHud();
   updateHint();
   $("live").textContent = `${card.c}: ${card.t.replace(/\|\|.*\|\|/, "")}`;
+  if (isAdult(session.mode)) sexyReveal();
 }
 
 function onRemoved(newIndex) {
@@ -193,12 +206,29 @@ function onRemoved(newIndex) {
   if (newIndex >= deck.length) setTimeout(showEnd, 700);
 }
 
+// 18+ modes: lipstick stamp on the card, burst of hearts/lips, heartbeat buzz
+function sexyReveal() {
+  const v = cards.top;
+  if (!v || drunk.scale === 0) return;
+  const kiss = v.el.querySelector(".card-inner .kiss");
+  if (kiss && Math.random() < 0.55 + 0.4 * drunk.e) {
+    const corner = Math.random() < 0.5;
+    kiss.style.left = `${corner ? 6 + Math.random() * 14 : 60 + Math.random() * 16}%`;
+    kiss.style.top = `${Math.random() < 0.5 ? 12 + Math.random() * 10 : 68 + Math.random() * 10}%`;
+    kiss.style.setProperty("--r", `${(Math.random() * 50 - 25).toFixed(0)}deg`);
+    kiss.classList.add("show");
+  }
+  const kinds = session.mode === "couple" ? ["lips", "heart", "heart", "sparkle"] : ["heart", "heart", "sparkle", "petal"];
+  particles.burst(cards.size.cx, cards.size.cy, kinds, 14 + Math.round(16 * drunk.e));
+  vibrate([35, 90, 35]);
+}
+
 function updateHud() {
   if (!session) return;
   const d = currentD();
   $("meterBeer").style.transform = `scaleY(${d.toFixed(3)})`;
   $("meterLabel").textContent = stageName(d, session.mode);
-  $("meterSub").textContent = `${session.mode === "toinai" ? "Độ nóng" : "Độ xỉn"} ${Math.round(d * 100)}%`;
+  $("meterSub").textContent = `${isAdult(session.mode) ? "Độ nóng" : "Độ xỉn"} ${Math.round(d * 100)}%`;
   $("counter").textContent = `${Math.min(session.index + 1, deck.length)} / ${deck.length}`;
 }
 
@@ -224,8 +254,9 @@ function glassesHTML(n) {
 function renderSetup() {
   applyMode(settings.mode);
   for (const b of $("modeList").children) b.setAttribute("aria-checked", String(b.dataset.mode === settings.mode));
-  $("modeNote").hidden = settings.mode !== "toinai";
-  $("packBox").hidden = settings.mode === "toinai";
+  $("modeNote").hidden = !isAdult(settings.mode);
+  $("modeNoteExtra").textContent = MODE_NOTE[settings.mode] || "";
+  $("packBox").hidden = isAdult(settings.mode);
   const colors = ["var(--water)", "var(--green)", "var(--cyan)", "var(--pink)", "var(--orange)"];
   $("tolList").innerHTML = TOLERANCES.map((t) => `
     <button class="tol" role="radio" aria-checked="${t.id === settings.tolerance}" data-tol="${t.id}" style="--c:${colors[t.id]}">
@@ -372,7 +403,7 @@ $("btnBack").addEventListener("click", () => {
   session = null;
   setScreen("home");
 });
-$("btnNext").addEventListener("click", () => cards.next(1));
+$("btnNext").addEventListener("click", () => cards.next(0));
 $("btnSettings").addEventListener("click", () => { renderSettings(); openSheet("settings"); });
 $("btnHomeSettings").addEventListener("click", () => { renderSettings(); openSheet("settings"); });
 $("btnHistory").addEventListener("click", () => { renderHistory(); openSheet("history"); });
@@ -387,13 +418,14 @@ $("btnEndHome").addEventListener("click", () => setScreen("home"));
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") return closeSheets();
   if (app.dataset.screen !== "game" || document.querySelector(".sheet:not([hidden])")) return;
-  if (ev.key === " " || ev.key === "Enter" || ev.key === "ArrowRight") { ev.preventDefault(); cards.next(1); }
+  if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); cards.next(0); }
+  else if (ev.key === "ArrowRight") { ev.preventDefault(); cards.next(1); }
   else if (ev.key === "ArrowLeft") { ev.preventDefault(); cards.next(-1); }
 });
 
 // ------------------------------------------------------------------ boot
 async function boot() {
-  content = await loadInitialContent();
+  content = await loadInitialContent(LOCAL_ONLY);
   applyMode(settings.mode);
   setScreen("home");
 
@@ -402,7 +434,7 @@ async function boot() {
   }
 
   // refresh content from the sheet in the background; applies to the next game
-  if (navigator.onLine !== false) {
+  if (navigator.onLine !== false && !LOCAL_ONLY) {
     try {
       const fresh = await fetchSheet();
       if (!sameCards(fresh.cards, content.cards)) {

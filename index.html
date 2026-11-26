@@ -36,6 +36,12 @@
         <path d="M32 54S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 31-24 31z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
         <path d="M32 44c-3-6 6-9 1-17-1 5-6 6-6 11 0 3 2 5 5 6z" fill="currentColor" opacity=".8"/>
       </symbol>
+      <symbol id="i-lips" viewBox="0 0 64 64">
+        <g transform="translate(0 12)">
+          <path d="M3 20C11 8 22 4 28 10c2 2 6 2 8 0 6-6 17-2 25 10-11 2-21 4-29 2-8 2-18 0-29-2z" fill="currentColor"/>
+          <path d="M3 21c11 4 21 6 29 5 8 1 18-1 29-5-7 13-18 18-29 18S10 34 3 21z" fill="currentColor" opacity=".85"/>
+        </g>
+      </symbol>
       <symbol id="i-gear" viewBox="0 0 24 24">
         <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.9l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.9l-2-1.8 1.7-2.9 2.5.9 1.6-.9z"/>
         <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -62,7 +68,7 @@
       <div class="home-actions">
         <button class="neon-btn" id="btnResume" hidden>Chơi tiếp ván trước</button>
       </div>
-      <p class="home-note">Chơi vui, uống có trách nhiệm.<br>Đã uống rượu bia, không lái xe.</p>
+      <p class="home-note">Chơi vui, uống có trách nhiệm.<br>Đã uống rượu bia, không lái xe.<br>Bạn chơi ngu đừng đổ tại bia rượu.</p>
       <button class="icon-btn home-settings" id="btnHomeSettings" aria-label="Cài đặt">
         <svg><use href="#i-gear"/></svg>
       </button>
@@ -78,12 +84,15 @@
             <b>Nhóm bạn</b><small>Bốc bài cùng cả hội</small>
           </button>
           <button class="mode hot" role="radio" data-mode="toinai" aria-checked="false">
-            <b>Tới nái 18+ <span aria-hidden="true">😈</span></b><small>Chỉ dành cho cặp đôi (hoặc nhóm)</small>
+            <b>Tới nái 18+ <span aria-hidden="true">😈</span></b><small>Cặp đôi (hoặc nhóm)</small>
+          </button>
+          <button class="mode wine" role="radio" data-mode="couple" aria-checked="false">
+            <b>Couple 18+ <span aria-hidden="true">💋</span></b><small>Chỉ dành cho couple</small>
           </button>
         </div>
         <p class="mode-note" id="modeNote" hidden>
           Luật vàng: ai cũng có quyền nói "không" bằng cách uống. Không ép, không quay phim.
-          Chơi nhóm thì "người ấy" là người bạn chọn khi bốc lá.
+          <span id="modeNoteExtra"></span>
         </p>
         <h2 class="setup-h2">Tửu lượng của bàn</h2>
         <p class="setup-sub">Càng yếu thì càng nhanh xỉn, bài cũng nhẹ đô hơn.</p>
@@ -144,11 +153,13 @@
           <button class="neon-btn ghost" id="btnEndHome">Trang chủ</button>
           <button class="neon-btn hot" id="btnEndAgain">Ván mới</button>
         </div>
-        <p class="home-note">Về nhà an toàn nhé. Đã uống rượu bia, không lái xe!</p>
+        <p class="home-note">Về nhà an toàn nhé. Đã uống rượu bia, không lái xe!<br>Bạn chơi ngu đừng đổ tại bia rượu.</p>
       </div>
     </section>
 
     <!-- drunk overlays: cheap, opacity/transform only -->
+    <div class="steam" id="steam" aria-hidden="true"></div>
+    <div class="heat" id="heat" aria-hidden="true"></div>
     <div class="vignette" id="vignette" aria-hidden="true"></div>
     <div class="tint" id="tint" aria-hidden="true"></div>
     <div class="lids" id="lids" aria-hidden="true"><i></i><i></i></div>
