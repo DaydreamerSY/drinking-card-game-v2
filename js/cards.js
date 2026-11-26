@@ -51,7 +51,7 @@ function frontHTML(card) {
 const mugSVG = (id) => `
   <svg class="emblem-svg mug" viewBox="0 0 64 64" aria-hidden="true">
     <defs><clipPath id="mug-${id}"><path d="M14 18h26v35a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/></clipPath></defs>
-    <g class="mug-tilt">
+    <g transform="translate(4 0)"><!-- the heavy body sits left of the handle: nudge right so it reads centred -->
       <g clip-path="url(#mug-${id})">
         <g class="beer">
           <rect x="10" y="14" width="34" height="46" fill="#ffae2b" opacity=".9"/>
