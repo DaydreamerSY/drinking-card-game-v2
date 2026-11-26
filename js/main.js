@@ -83,6 +83,8 @@ function askConfirm(title, body, yes = "Đồng ý", no = "Thôi") {
   });
 }
 
+const AGE_TITLE = "Bạn đã đủ 18 tuổi?";
+const AGE_BODY = "Game có uống rượu bia nên chỉ dành cho người từ 18 tuổi trở lên. Không ai bị ép uống: lá nào cũng có thể từ chối.";
 const ADULT_TITLE = "Chỉ dành cho người lớn";
 const ADULT_BODY = "Nội dung 18+ có đụng chạm và câu hỏi riêng tư. Mọi người đều trên 18 tuổi, và ai cũng được quyền từ chối bằng cách uống?";
 
@@ -140,6 +142,44 @@ function clearSession() {
   remove("session.deck");
 }
 
+// ------------------------------------------------------------------ donate corner
+// Shown when a NEW game starts from the 2nd session on: everyone is still sober
+// and remembers how fun the last game was. Never during a game, never a paywall.
+const DONATE_FROM_SESSION = 2; // first time: the 2nd game on this device
+const DONATE_EVERY = 3; // after "Để sau": again 3 games later
+const DONATE_SNOOZE_DAYS = 45; // after "Đã donate": quiet for a while
+
+function shouldAskDonate(sessionNo) {
+  const d = settings.donate || {};
+  if (sessionNo < DONATE_FROM_SESSION) return false;
+  if (d.doneAt && Date.now() - d.doneAt < DONATE_SNOOZE_DAYS * 864e5) return false;
+  return !d.shownAt || sessionNo - d.shownAt >= DONATE_EVERY;
+}
+
+function openDonate(auto = false) {
+  return new Promise((resolve) => {
+    const el = $("donate");
+    $("donateText").textContent = auto
+      ? "Ván trước vui chứ? Nhân lúc cả bàn còn tỉnh, tác giả xin khều nhẹ 1 ly trà đá (hoặc 1 két bia) để viết thêm bài mới. Không cho thì... thôi, vẫn chơi bình thường!"
+      : "Game làm cuộc nhậu vui hơn chứ? Cho tác giả xin 1 ly trà đá nha, hứa sẽ viết thêm bài mới!";
+    const done = (paid) => {
+      el.hidden = true;
+      el.onclick = $("donateLater").onclick = $("donateDone").onclick = null;
+      if (paid) {
+        settings.donate = { ...settings.donate, doneAt: Date.now() };
+        saveSettings(settings);
+        toast("Cảm ơn đại gia! Tác giả xin hứa có thêm bài mới ❤");
+      }
+      resolve(paid);
+    };
+    $("donateLater").onclick = () => done(false);
+    $("donateDone").onclick = () => done(true);
+    el.onclick = (ev) => { if (ev.target === el) done(false); };
+    el.hidden = false;
+    $("donateLater").focus();
+  });
+}
+
 async function startGame() {
   const mode = settings.mode;
   if (isAdult(mode) && !settings.adultOk) {
@@ -147,6 +187,14 @@ async function startGame() {
     settings.adultOk = true;
     saveSettings(settings);
   }
+  const sessionNo = (settings.sessions || 0) + 1;
+  if (shouldAskDonate(sessionNo)) {
+    settings.donate = { ...settings.donate, shownAt: sessionNo };
+    saveSettings(settings);
+    await openDonate(true);
+  }
+  settings.sessions = sessionNo;
+  saveSettings(settings);
   const tol = settings.tolerance;
   const packs = MODE_PACKS[mode] || settings.packs.filter((p) => GROUP_PACKS.includes(p));
   // couples get only their own water breaks; group-oriented ones ("cả bàn"...) would read oddly
@@ -314,10 +362,11 @@ function openSheet(id) {
 function closeSheets() {
   for (const el of document.querySelectorAll(".sheet")) {
     if (el.id === "confirm" && !el.hidden) $("confirmNo").click();
+    if (el.id === "donate" && !el.hidden) $("donateLater").click();
     el.hidden = true;
   }
 }
-for (const el of document.querySelectorAll(".sheet:not(#confirm)")) {
+for (const el of document.querySelectorAll(".sheet:not(#confirm):not(#donate)")) {
   el.addEventListener("click", (ev) => {
     if (ev.target === el || ev.target.closest("[data-close]")) closeSheets();
   });
@@ -391,10 +440,20 @@ function renderHistory() {
 }
 
 // ------------------------------------------------------------------ wiring
-$("btnPlay").addEventListener("click", () => {
+$("btnPlay").addEventListener("click", async () => {
+  if (!settings.ageOk) {
+    if (!(await askConfirm(AGE_TITLE, AGE_BODY, "Tôi đủ 18 tuổi", "Chưa đủ"))) {
+      toast("Hẹn bạn khi đủ 18 tuổi nhé!");
+      return;
+    }
+    settings.ageOk = true;
+    saveSettings(settings);
+  }
   renderSetup();
   setScreen("setup");
 });
+$("btnHomeDonate").addEventListener("click", () => openDonate(false));
+$("btnSetDonate").addEventListener("click", () => { closeSheets(); openDonate(false); });
 $("btnResume").addEventListener("click", resumeGame);
 $("btnSetupBack").addEventListener("click", () => setScreen("home"));
 $("btnStart").addEventListener("click", startGame);

@@ -774,3 +774,30 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
   from { opacity: 0; transform: rotate(var(--r, -12deg)) scale(2.2); }
   to { opacity: .85; transform: rotate(var(--r, -12deg)) scale(1); }
 }
+
+/* ---------- donate corner ---------- */
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--yellow);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 12px;
+  text-shadow: 0 0 8px rgba(255, 210, 63, .5);
+}
+.donate-card { text-align: center; max-height: 92dvh; overflow-y: auto; }
+.donate-qr {
+  display: block;
+  width: min(100%, 230px);
+  height: auto;
+  margin: 6px auto 8px;
+  border-radius: 16px;
+  background: #fde9f3;
+  box-shadow: 0 0 18px rgba(255, 79, 216, .45);
+}
+.donate-owner { margin: 0 0 4px; font-size: 13px; color: var(--ink-dim); }
+.donate-owner b { color: #fff; font-weight: 400; }
+.donate-tip { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--ink-dim); }
+.donate-actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 4px; }
+.donate-actions .neon-btn { text-decoration: none; display: inline-flex; align-items: center; }

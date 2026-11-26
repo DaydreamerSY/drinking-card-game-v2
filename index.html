@@ -69,6 +69,7 @@
         <button class="neon-btn" id="btnResume" hidden>Chơi tiếp ván trước</button>
       </div>
       <p class="home-note">Chơi vui, uống có trách nhiệm.<br>Đã uống rượu bia, không lái xe.<br>Bạn chơi ngu đừng đổ tại bia rượu.</p>
+      <button class="link-btn" id="btnHomeDonate">Góc khều donate</button>
       <button class="icon-btn home-settings" id="btnHomeSettings" aria-label="Cài đặt">
         <svg><use href="#i-gear"/></svg>
       </button>
@@ -195,6 +196,10 @@
           <div><b>Nội dung bài</b><small id="contentInfo">...</small></div>
           <button class="neon-btn small" id="btnUpdate">Cập nhật từ Google Sheet</button>
         </div>
+        <div class="set-row">
+          <div><b>Góc khều donate</b><small>Tác giả xin 1 ly trà đá</small></div>
+          <button class="neon-btn small" id="btnSetDonate">Mở</button>
+        </div>
         <div class="set-row" id="rowQuit">
           <div><b>Kết thúc ván này</b><small>Ván đang chơi sẽ bị xóa</small></div>
           <button class="neon-btn small danger" id="btnQuit">Kết thúc</button>
@@ -220,6 +225,24 @@
           <button class="neon-btn ghost" id="confirmNo">Thôi</button>
           <button class="neon-btn hot" id="confirmYes">Đồng ý</button>
         </div>
+      </div>
+    </div>
+
+    <div class="sheet center" id="donate" role="dialog" aria-modal="true" aria-labelledby="donateTitle" hidden>
+      <div class="sheet-card donate-card">
+        <h2 class="confirm-title" id="donateTitle">Góc khều donate</h2>
+        <p class="confirm-body" id="donateText"></p>
+        <img class="donate-qr" src="assets/img/donate-qr-card.webp" alt="Mã QR MoMo / VietQR để donate cho tác giả, chủ tài khoản NGUYEN QUANG LOC" width="480" height="519" loading="lazy" decoding="async">
+        <p class="donate-owner">MoMo · VietQR · NAPAS 247 · <b>NGUYEN QUANG LOC</b></p>
+        <p class="donate-tip">Đang xem trên điện thoại? Bấm "Lưu ảnh QR" rồi mở MoMo hoặc app ngân hàng, chọn quét mã từ ảnh.</p>
+        <div class="donate-actions">
+          <a class="neon-btn small" href="assets/img/donate-qr.webp" download="donate-qr.webp">Lưu ảnh QR</a>
+        </div>
+        <div class="setup-actions">
+          <button class="neon-btn ghost" id="donateLater">Lần sau nha</button>
+          <button class="neon-btn hot" id="donateDone">Đã donate ❤</button>
+        </div>
+        <p class="home-note">Donate là tự nguyện. Không donate vẫn chơi đủ mọi tính năng!</p>
       </div>
     </div>
 

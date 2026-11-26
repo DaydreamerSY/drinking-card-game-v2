@@ -99,9 +99,32 @@ python -m http.server 8765
 
 Mở http://localhost:8765. Ảnh/font được sinh từ project Godot bằng `tools/optimize_assets.py` (cần `pillow fonttools brotli`).
 
+## Góc khều donate
+
+Game làm cuộc nhậu của bạn vui hơn? Tác giả xin khều nhẹ 1 ly trà đá (hoặc 1 két bia) để viết thêm bài mới.
+Donate là tự nguyện, game không khóa tính năng nào.
+
+<img src="assets/img/donate-qr.webp" alt="QR MoMo / VietQR - NGUYEN QUANG LOC" width="260">
+
+Quét bằng MoMo hoặc app ngân hàng bất kỳ (VietQR / NAPAS 247), chủ tài khoản **NGUYEN QUANG LOC**.
+[Mở ảnh QR](https://daydreamersy.github.io/drinking-card-game-v2/assets/img/donate-qr.webp)
+
+Trong game, góc donate chỉ hiện lúc **bắt đầu ván mới, từ ván thứ 2 trở đi** (lúc cả bàn còn tỉnh và vẫn nhớ ván trước vui thế nào),
+không bao giờ hiện giữa ván. Bấm "Lần sau nha" thì 3 ván sau mới xin lại; bấm "Đã donate" thì 45 ngày không xin nữa. Lúc nào cũng mở được trong Cài đặt.
+
+## Lưu ý pháp lý
+
+- **Chỉ dành cho người từ 18 tuổi** (Luật Phòng, chống tác hại của rượu, bia 2019, Điều 5: cấm người chưa đủ 18 tuổi uống rượu, bia).
+  Game hỏi xác nhận tuổi ở lần chơi đầu.
+- Luật cũng cấm **xúi giục, ép buộc người khác uống**: mọi lá bài đều có lựa chọn, ai không muốn thì từ chối; có lá Giải lao (nước lọc, ăn mồi,
+  chốt phương án về nhà) và nhắc "Đã uống rượu bia, không lái xe".
+- Nội dung 18+ nằm trong mode riêng, phải tự bật và xác nhận; chỉ dùng tiếng lóng, không có hình ảnh; mọi đụng chạm cần sự đồng ý.
+- Game không thu thập dữ liệu nào: mọi thứ lưu trong trình duyệt (localStorage).
+
 ## Credits
 
 - Hình nền, lá bài, nút: từ project Godot gốc.
-- Font: 1FTV ZT Mota (Zelow Type), DVN Cinzel ([Cinzel Project](https://github.com/NDISCOVER/Cinzel), OFL).
+- Font: ZT Mota của [Zelow Type](https://www.fontspace.com/zt-mota-font-f91368) (bản Việt hóa 1FTV; tác giả phát hành miễn phí),
+  DVN Cinzel ([Cinzel Project](https://github.com/NDISCOVER/Cinzel), SIL Open Font License 1.1).
 
 Chơi vui, uống có trách nhiệm. **Đã uống rượu bia, không lái xe.** Bạn chơi ngu đừng đổ tại bia rượu.

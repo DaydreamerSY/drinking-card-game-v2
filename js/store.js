@@ -30,8 +30,11 @@ const DEFAULT_SETTINGS = {
   wake: true,
   tolerance: 2,
   packs: ["Cơ bản", "Công sở"],
-  mode: "group", // "group" | "toinai"
-  adultOk: false,
+  mode: "group", // "group" | "toinai" | "couple"
+  ageOk: false, // confirmed 18+ (drinking age in Vietnam)
+  adultOk: false, // agreed to sexual 18+ content
+  sessions: 0, // new games started on this device
+  donate: { shownAt: 0, doneAt: 0 }, // shownAt = session number it was last shown
 };
 
 export function loadSettings() {
