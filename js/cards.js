@@ -45,14 +45,34 @@ function frontHTML(card) {
     <div class="kiss" aria-hidden="true"><svg viewBox="0 0 64 40"><use href="#i-lips"/></svg></div>`;
 }
 
+// Card back emblems. They are inline (not <use>) so their parts can be animated:
+// the mug pours, clinks "DZÔ!" and gets downed in a loop; the heart beats; the lips pucker.
+// CSS runs these only on the top card while it is still face down (.is-top:not(.is-front)).
+const mugSVG = (id) => `
+  <svg class="emblem-svg mug" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><clipPath id="mug-${id}"><path d="M14 18h26v35a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/></clipPath></defs>
+    <g class="mug-tilt">
+      <g clip-path="url(#mug-${id})">
+        <g class="beer">
+          <rect x="10" y="14" width="34" height="46" fill="#ffae2b" opacity=".9"/>
+          <rect x="10" y="14" width="34" height="5" fill="#fff3c4" opacity=".95"/>
+          <circle class="bub b1" cx="20" cy="54" r="1.6"/><circle class="bub b2" cx="27" cy="56" r="1.2"/>
+          <circle class="bub b3" cx="34" cy="53" r="1.4"/><circle class="bub b4" cx="23" cy="57" r="1"/>
+        </g>
+      </g>
+      <path d="M12 16h30v38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M42 24h6a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-6" fill="none" stroke="currentColor" stroke-width="3.5"/>
+      <path class="foam" d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </svg>`;
 const BACKS = {
-  group: ["i-mug", "DZÔ!"],
-  toinai: ["i-heart", "TỚI NÁI"],
-  couple: ["i-lips", "ĐÔI TA"],
+  group: [(id) => mugSVG(id), "DZÔ!"],
+  toinai: [() => `<svg class="emblem-svg heart" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-heart"/></svg>`, "TỚI NÁI"],
+  couple: [() => `<svg class="emblem-svg lips" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-lips"/></svg>`, "ĐÔI TA"],
 };
-const backHTML = (mode) => {
+const backHTML = (mode, id) => {
   const [icon, word] = BACKS[mode] || BACKS.group;
-  return `<div class="back-emblem"><svg viewBox="0 0 64 64"><use href="#${icon}"/></svg></div>
+  return `<div class="back-emblem"><span class="tap-ripple"></span><span class="tap-ripple r2"></span>${icon(id)}</div>
      <div class="back-word">${word}</div>`;
 };
 
@@ -65,7 +85,7 @@ class CardView {
     el.dataset.cat = card.c;
     el.innerHTML = `
       <div class="card-inner">
-        <div class="card-face card-back">${backHTML(mode)}</div>
+        <div class="card-face card-back">${backHTML(mode, index)}</div>
         <div class="card-face card-front">${frontHTML(card)}</div>
       </div>
       <div class="card-ghost"><div class="card-face card-front">${frontHTML(card)}</div></div>`;
@@ -97,8 +117,10 @@ class CardView {
 }
 
 export class CardController {
-  constructor({ pile, onReveal, onRemoved, onHint, onBurp, vibrate, particles }) {
-    Object.assign(this, { pile, onReveal, onRemoved, onHint, onBurp, vibrate, particles });
+  constructor({ pile, swipeHint, onReveal, onRemoved, onHint, onBurp, vibrate, particles }) {
+    Object.assign(this, { pile, swipeHint, onReveal, onRemoved, onHint, onBurp, vibrate, particles });
+    this.nudgeTimer = 0;
+    this.nudgeDir = -1;
     this.deck = [];
     this.index = 0;
     this.views = []; // [top, below, ...]
@@ -135,6 +157,8 @@ export class CardController {
     this.fill(true);
     if (revealed && this.top) {
       this.top.front = true;
+      this.top.el.classList.add("is-front");
+      this.armNudge();
       this.top.s.fa = 180;
       this.top.render();
     }
@@ -163,7 +187,10 @@ export class CardController {
       this.layout(v, k);
       v.render();
     }
-    this.views.forEach((v, k) => this.layout(v, k));
+    this.views.forEach((v, k) => {
+      this.layout(v, k);
+      v.el.classList.toggle("is-top", k === 0); // only the top card animates its back emblem
+    });
   }
 
   /** resting place of a card at depth k: messier as the table gets drunk */
@@ -194,6 +221,7 @@ export class CardController {
       gx: p.x - v.s.x, gy: p.y - v.s.y, p, samples: [{ x: p.x, y: p.y, t: performance.now() }], moved: 0,
     };
     v.mode = "drag";
+    this.armNudge(); // any touch restarts the 10 s idle timer
     v.t.x = v.s.x; v.t.y = v.s.y;
     this.particles.setPointer(ev.clientX, ev.clientY, true);
     wake();
@@ -294,6 +322,7 @@ export class CardController {
       rz: v.t.r + rand(-1, 1) * (2 + 10 * e),
     };
     v.mode = "flip";
+    v.el.classList.add("is-flipping");
     const blur = e > 0.1 ? 1 + 7 * e : 0;
     v.text.style.transition = "none";
     v.text.style.filter = blur ? `blur(${blur.toFixed(1)}px)` : "";
@@ -319,6 +348,7 @@ export class CardController {
     v.ghost.style.opacity = 0;
     v.ghostShown = false;
     this.flying.add(v);
+    this.stopNudge();
     this.views.shift();
     this.index++;
     this.vibrate?.(15);
@@ -464,6 +494,41 @@ export class CardController {
     v.render();
   }
 
+  // ---------------------------------------------------------------- swipe teaser
+  // After 10 s on the content face without a swipe, the card leans toward one
+  // side and springs back, with a glowing "Vuốt đi!" streak. Repeats every 6 s,
+  // alternating sides, until the player touches the card.
+  armNudge(delay = 10000, keepHint = false) {
+    clearTimeout(this.nudgeTimer);
+    if (!keepHint) this.swipeHint?.classList.remove("show");
+    this.nudgeTimer = setTimeout(() => this.nudge(), delay);
+  }
+
+  stopNudge() {
+    clearTimeout(this.nudgeTimer);
+    this.swipeHint?.classList.remove("show");
+  }
+
+  nudge() {
+    const v = this.top;
+    if (!v || !v.front || this.drag || v.mode !== "settle" || document.hidden || !this.pile.offsetParent) {
+      if (v && v.front) this.armNudge(4000, true);
+      return;
+    }
+    const dir = (this.nudgeDir = -this.nudgeDir);
+    v.v.x += dir * 650;
+    v.v.r += dir * 60;
+    v.v.ty += dir * 90; // a hint of 3D tilt, like a thumb pushing the edge
+    wake();
+    const h = this.swipeHint;
+    if (h && drunk.scale > 0) {
+      h.classList.remove("show", "left", "right");
+      void h.offsetWidth; // restart the CSS animation
+      h.classList.add("show", dir > 0 ? "right" : "left");
+    }
+    this.armNudge(6000, true);
+  }
+
   endFlip(v) {
     v.s.fa = 180;
     v.s.tx = 0;
@@ -472,6 +537,9 @@ export class CardController {
     v.flipPlan = null;
     v.text.style.transition = "filter .8s ease-out";
     v.text.style.filter = "";
+    v.el.classList.remove("is-flipping");
+    v.el.classList.add("is-front");
+    this.armNudge();
     this.onReveal?.(v.card, v.index);
   }
 }

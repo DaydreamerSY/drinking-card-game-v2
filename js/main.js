@@ -11,6 +11,9 @@ const $ = (id) => document.getElementById(id);
 const app = $("app");
 const settings = loadSettings();
 drunk.scale = settings.fx;
+// "Hiệu ứng: Tắt" also stops the decorative loops (card-back emblem, swipe hint)
+const applyFxAttr = () => { app.dataset.fx = settings.fx === 0 ? "off" : "on"; };
+applyFxAttr();
 
 // ?xin=0.8 forces a minimum drunk level (handy to preview the effects)
 // ?local=1 plays the bundled data/cards.json only (test content before it goes to the sheet)
@@ -56,6 +59,7 @@ const ambience = new Ambience({
 const particles = new Particles($("fx"));
 const cards = new CardController({
   pile: $("pile"),
+  swipeHint: $("swipeHint"),
   particles,
   vibrate,
   onReveal,
@@ -123,6 +127,7 @@ document.addEventListener("visibilitychange", () => {
 
 function setScreen(name) {
   app.dataset.screen = name;
+  if (name !== "game") cards.stopNudge();
   ambience.setActive(name === "game");
   keepAwake(name === "game");
   if (name === "home") $("btnResume").hidden = !hasSavedSession();
@@ -390,6 +395,7 @@ $("fxSeg").addEventListener("click", (ev) => {
   if (!b) return;
   settings.fx = +b.dataset.v;
   drunk.scale = settings.fx;
+  applyFxAttr();
   saveSettings(settings);
   renderSettings();
 });

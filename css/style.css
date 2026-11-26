@@ -840,3 +840,143 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 .app[data-adult] .card-text.len-m { font-size: calc(var(--card-w) * .069); }
 .app[data-adult] .card-text.len-l { font-size: calc(var(--card-w) * .061); }
 .app[data-adult] .card-text.len-xl { font-size: calc(var(--card-w) * .054); }
+
+/* ---------- "tap me" card back: pour, clink, down it ---------- */
+.back-emblem { overflow: visible; }
+.back-emblem .emblem-svg { width: 56%; height: 56%; filter: drop-shadow(0 0 6px var(--yellow)); overflow: visible; }
+.app[data-adult] .back-emblem .emblem-svg { filter: drop-shadow(0 0 8px #ff2d6f); }
+.mug-tilt { transform-box: fill-box; transform-origin: 30% 100%; }
+.mug .beer { transform: translateY(1px); } /* resting mugs are full */
+.mug .bub { fill: #fff8dc; opacity: 0; transform-box: fill-box; }
+.tap-ripple {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  opacity: 0;
+  pointer-events: none;
+}
+.app[data-adult] .tap-ripple { border-color: var(--pink); }
+
+.card.is-top:not(.is-front) { cursor: pointer; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .beer { animation: beer-pour 3.4s cubic-bezier(.45, 0, .2, 1) .5s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug-tilt { animation: mug-clink 3.4s ease-in-out .5s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .bub { animation: bubble-up 1.1s ease-in infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .b2 { animation-delay: .35s; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .b3 { animation-delay: .7s; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .b4 { animation-delay: .2s; }
+.card.is-top:not(.is-front):not(.is-flipping) .tap-ripple { animation: tap-ripple 2.2s ease-out .8s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .tap-ripple.r2 { animation-delay: 1.9s; }
+.card.is-top:not(.is-front):not(.is-flipping) .back-word { animation: word-pop 3.4s ease-out .5s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .emblem-svg.heart { animation: heart-beat 1.15s ease-in-out .4s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .emblem-svg.lips { animation: lips-kiss 2.6s ease-in-out .4s infinite; }
+
+/* one loop: full mug -> clink "DZÔ!" -> down it -> pour a fresh one */
+@keyframes beer-pour {
+  0%, 36% { transform: translateY(1px); }
+  58%, 68% { transform: translateY(40px); }
+  96%, 100% { transform: translateY(1px); }
+}
+@keyframes mug-clink {
+  0%, 6% { transform: rotate(0); }
+  12% { transform: rotate(-16deg) translateY(-2px); }
+  18% { transform: rotate(9deg); }
+  23% { transform: rotate(-4deg); }
+  28% { transform: rotate(0); }
+  38%, 56% { transform: rotate(-38deg) translate(-2px, -3px); }
+  64%, 100% { transform: rotate(0); }
+}
+@keyframes bubble-up {
+  0% { opacity: 0; transform: translateY(0); }
+  25% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+@keyframes word-pop {
+  0%, 6%, 24%, 100% { transform: scale(1); }
+  12% { transform: scale(1.18) rotate(-3deg); }
+  18% { transform: scale(.97) rotate(2deg); }
+}
+@keyframes tap-ripple {
+  0% { opacity: .85; transform: scale(.92); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.16); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.1); }
+  70% { transform: scale(1); }
+}
+@keyframes lips-kiss {
+  0%, 55%, 100% { transform: scale(1); }
+  65% { transform: scale(.82, 1.12) translateY(-2px); }   /* chu môi */
+  75% { transform: scale(1.08, .94); }
+  85% { transform: scale(1); }
+}
+
+/* ---------- idle swipe teaser on the content face ---------- */
+.swipe-hint {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 190px;
+  height: 60px;
+  margin-left: -95px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+.swipe-hint.show { animation: hint-fade 1.9s ease-out both; }
+.swipe-hint.left { transform: scaleX(-1); }
+.swipe-hint.left .swipe-text { transform: scaleX(-1); }
+.swipe-trail {
+  position: absolute;
+  left: 22px;
+  top: 21px;
+  width: 146px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pink) 85%, transparent));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.swipe-dot {
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, color-mix(in srgb, var(--pink) 80%, transparent) 55%, transparent 72%);
+  box-shadow: 0 0 16px var(--pink);
+}
+.swipe-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  text-align: center;
+  font-family: var(--title-font);
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 0 0 8px var(--pink), 0 0 16px var(--pink);
+}
+.swipe-hint.show .swipe-dot { animation: hint-dot 1.9s cubic-bezier(.5, 0, .3, 1) both; }
+.swipe-hint.show .swipe-trail { animation: hint-trail 1.9s cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes hint-fade { 0% { opacity: 0; } 12%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hint-dot {
+  0%, 10% { transform: translateX(0) scale(.7); }
+  20% { transform: translateX(0) scale(1); }
+  70%, 100% { transform: translateX(146px) scale(.9); }
+}
+@keyframes hint-trail {
+  0%, 20% { transform: scaleX(0); opacity: 1; }
+  70% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* effects off / reduced motion: keep everything still */
+.app[data-fx="off"] .card *, .app[data-fx="off"] .swipe-hint * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .card .back-emblem *, .card .back-word { animation-iteration-count: 1 !important; }
+}
