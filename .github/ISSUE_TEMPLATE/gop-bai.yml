@@ -1,0 +1,40 @@
+name: Góp bài
+description: Gửi ý tưởng lá bài mới (tác giả duyệt trước khi đưa vào game)
+title: "[Góp bài] "
+labels: ["góp bài"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cách nhanh nhất là bấm **Góp bài** ngay trong game. Ở đây dành cho bạn nào quen GitHub.
+        Không nhận nội dung xúc phạm, phân biệt, chất cấm, ép uống hay liên quan người chưa đủ 18 tuổi.
+        Thử thách đụng chạm phải có "nếu người kia đồng ý" hoặc lựa chọn uống thay.
+  - type: textarea
+    id: content
+    attributes:
+      label: Nội dung lá bài
+      description: Mỗi dòng một lá. Muốn có đáp án ẩn thì viết ở cuối trong ||đáp án||
+      placeholder: Ai từng ngủ quên trên xe buýt thì uống
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Độ đô
+      options: ["1 - Khởi động nhẹ", "2 - Vừa phải", "3 - Căng", "4 - Rất căng", "5 - Max đô"]
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Loại lá
+      options: ["Ai mà", "Chỉ định", "Cả bàn", "Minigame", "Thử thách", "Thật lòng", "Luật", "Giải lao"]
+    validations:
+      required: true
+  - type: dropdown
+    id: pack
+    attributes:
+      label: Gói bài / chế độ
+      options: ["Cơ bản", "Công sở", "18+", "Tới nái", "Couple"]
+    validations:
+      required: true

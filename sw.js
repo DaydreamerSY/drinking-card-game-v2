@@ -1,7 +1,7 @@
 // Offline-first service worker: the game keeps working at the party even when
 // the wifi dies. Static files are served from cache and refreshed in the
 // background (stale-while-revalidate). Google Sheet requests are not touched.
-const CACHE = "dcg-v3";
+const CACHE = "dcg-v4";
 const SHELL = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const SHELL = [
   "js/fx.js",
   "js/cards.js",
   "js/ticker.js",
+  "js/contribute.js",
   "data/cards.json",
   "manifest.webmanifest",
   "assets/img/bg.webp",
@@ -24,7 +25,7 @@ const SHELL = [
   "assets/img/donate-qr.webp",
   "assets/img/donate-qr-card.webp",
   "assets/fonts/mota.woff2",
-  "assets/fonts/cinzel-vn-bold.woff2",
+  "assets/fonts/fraunces-soft-italic.woff2",
 ];
 
 self.addEventListener("install", (ev) => {

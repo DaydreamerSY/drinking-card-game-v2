@@ -1,7 +1,11 @@
 """Convert the Godot project's heavy assets into web-friendly files.
 
 Usage:
-    python tools/optimize_assets.py "G:/Godot Project/Drinking Game"
+    python tools/optimize_assets.py "G:/Godot Project/Drinking Game" [Fraunces-Italic.ttf]
+
+The second argument is the variable "Fraunces-Italic[SOFT,WONK,opsz,wght].ttf" from
+https://github.com/google/fonts/tree/main/ofl/fraunces (SIL OFL 1.1). It is pinned to
+SOFT=100 (soft strokes), WONK=1, opsz=48, wght=600 and subset to Latin + Vietnamese.
 
 Needs: pillow, fonttools, brotli (pip install pillow fonttools brotli)
 
@@ -14,6 +18,8 @@ from pathlib import Path
 
 from PIL import Image
 from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_IMG = ROOT / "assets" / "img"
@@ -71,6 +77,20 @@ def font(src: Path, dst: Path):
     print(f"{src.name:28s} {src.stat().st_size/1024:8.0f} KB -> {dst.name:18s} {dst.stat().st_size/1024:6.0f} KB")
 
 
+def fraunces(src: Path, dst: Path):
+    """Static soft italic instance of Fraunces, used for titles and 18+ card text."""
+    static = instancer.instantiateVariableFont(TTFont(str(src)), {"SOFT": 100, "WONK": 1, "opsz": 48, "wght": 600})
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.layout_features = ["*"]
+    opts.name_IDs = ["*"]
+    sub = subset.Subsetter(opts)
+    sub.populate(unicodes=subset.parse_unicodes(UNICODES))
+    sub.subset(static)
+    subset.save_font(static, str(dst), opts)
+    print(f"{src.name} -> {dst.name} {dst.stat().st_size/1024:.0f} KB")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -90,7 +110,8 @@ def main():
     icon(a / "btn_play.png", 180, OUT_IMG / "apple-touch-icon.png")
 
     font(a / "font" / "1FTV-ZT-Mota-Regular.otf", OUT_FONT / "mota.woff2")
-    font(a / "font" / "DVN-Cinzel-Bold.ttf", OUT_FONT / "cinzel-vn-bold.woff2")
+    if len(sys.argv) > 2:
+        fraunces(Path(sys.argv[2]), OUT_FONT / "fraunces-soft-italic.woff2")
 
 
 if __name__ == "__main__":

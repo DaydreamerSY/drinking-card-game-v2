@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 
   <link rel="preload" href="assets/fonts/mota.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/cinzel-vn-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-soft-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/card.webp" as="image" type="image/webp">
   <link rel="preload" href="assets/img/play.webp" as="image" type="image/webp">
   <link rel="modulepreload" href="js/main.js">
@@ -69,7 +69,10 @@
         <button class="neon-btn" id="btnResume" hidden>Chơi tiếp ván trước</button>
       </div>
       <p class="home-note">Chơi vui, uống có trách nhiệm.<br>Đã uống rượu bia, không lái xe.<br>Bạn chơi ngu đừng đổ tại bia rượu.</p>
-      <button class="link-btn" id="btnHomeDonate">Góc khều donate</button>
+      <div class="home-links">
+        <button class="link-btn" id="btnHomeContribute">Góp bài</button>
+        <button class="link-btn" id="btnHomeDonate">Góc khều donate</button>
+      </div>
       <button class="icon-btn home-settings" id="btnHomeSettings" aria-label="Cài đặt">
         <svg><use href="#i-gear"/></svg>
       </button>
@@ -154,6 +157,7 @@
           <button class="neon-btn ghost" id="btnEndHome">Trang chủ</button>
           <button class="neon-btn hot" id="btnEndAgain">Ván mới</button>
         </div>
+        <button class="link-btn" id="btnEndContribute">Nghĩ ra lá bài hay? Góp bài cho game</button>
         <p class="home-note">Về nhà an toàn nhé. Đã uống rượu bia, không lái xe!<br>Bạn chơi ngu đừng đổ tại bia rượu.</p>
       </div>
     </section>
@@ -197,6 +201,10 @@
           <button class="neon-btn small" id="btnUpdate">Cập nhật từ Google Sheet</button>
         </div>
         <div class="set-row">
+          <div><b>Góp bài cho game</b><small>Bài được duyệt trước khi vào game</small></div>
+          <button class="neon-btn small" id="btnSetContribute">Góp bài</button>
+        </div>
+        <div class="set-row">
           <div><b>Góc khều donate</b><small>Tác giả xin 1 ly trà đá</small></div>
           <button class="neon-btn small" id="btnSetDonate">Mở</button>
         </div>
@@ -225,6 +233,55 @@
           <button class="neon-btn ghost" id="confirmNo">Thôi</button>
           <button class="neon-btn hot" id="confirmYes">Đồng ý</button>
         </div>
+      </div>
+    </div>
+
+    <div class="sheet" id="contribute" role="dialog" aria-modal="true" aria-labelledby="contributeTitle" hidden>
+      <div class="sheet-card tall">
+        <header class="sheet-head">
+          <h2 id="contributeTitle">Góp bài cho game</h2>
+          <button class="icon-btn" data-close aria-label="Đóng"><svg><use href="#i-x"/></svg></button>
+        </header>
+        <form class="contribute-form" id="contributeForm" novalidate>
+          <p class="form-note">Mọi lá đều được tác giả <b>duyệt trước</b> khi vào game (có thể sửa chữ cho gọn).
+            Không nhận nội dung xúc phạm, phân biệt, chất cấm, ép uống, hay liên quan người chưa đủ 18 tuổi.
+            Đụng chạm thì phải có "nếu người kia đồng ý" hoặc cho uống thay.</p>
+          <label class="field">
+            <span>Nội dung lá bài</span>
+            <textarea id="cText" rows="4" maxlength="300" required placeholder="Vd: Ai từng ngủ quên trên xe buýt thì uống"></textarea>
+            <small class="counter-hint"><span id="cCount">0</span>/300</small>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Độ đô</span>
+              <select id="cLevel">
+                <option value="1">1 - Khởi động nhẹ</option>
+                <option value="2" selected>2 - Vừa phải</option>
+                <option value="3">3 - Căng</option>
+                <option value="4">4 - Rất căng</option>
+                <option value="5">5 - Max đô</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Loại lá</span>
+              <select id="cCategory"></select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Gói bài / chế độ</span>
+              <select id="cPack"></select>
+            </label>
+            <label class="field">
+              <span>Nickname (để ghi công)</span>
+              <input id="cNick" type="text" maxlength="40" autocomplete="nickname" placeholder="Không bắt buộc">
+            </label>
+          </div>
+          <div class="setup-actions">
+            <a class="neon-btn ghost small" id="cOpenForm" target="_blank" rel="noopener">Mở Google Form</a>
+            <button class="neon-btn hot" id="cSubmit" type="submit">Gửi bài</button>
+          </div>
+        </form>
       </div>
     </div>
 

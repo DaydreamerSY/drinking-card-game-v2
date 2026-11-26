@@ -78,12 +78,23 @@ Sửa nội dung bằng code: chỉnh `tools/build_content.py` rồi chạy `pyt
 (sinh `content/cards.csv`, `content/review-log.csv`, `data/cards.json`). Muốn đẩy lên sheet: chạy server local,
 mở `tools/sheet-copy.html`, bấm copy rồi Ctrl+V vào ô A1 của tab Contents.
 
+## Góp bài
+
+Ai cũng góp được lá bài mới, nhưng **không có lá nào vào game mà chưa được duyệt**:
+
+1. Người chơi bấm **Góp bài** (màn hình chính, Cài đặt, hoặc màn hết bài) hoặc mở [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfuteYvttcnOB9x1ukTTujSoK-FsfLoxrbz4XxSZqwuIDuzVA/viewform).
+   Bạn nào quen GitHub thì mở issue theo mẫu *Góp bài*.
+2. Bài gửi vào sheet riêng **"Góp bài Drinking Card Game - chờ duyệt"** (tách khỏi sheet nội dung game).
+3. Tác giả duyệt, sửa chữ nếu cần, rồi chép lá được chọn sang tab `Contents` (hoặc thêm vào `tools/build_content.py`).
+
+Sheet nội dung game để **chỉ xem** với người có link, nên không ai sửa thẳng được bài đang chạy trong game.
+
 ## Tối ưu cho trình duyệt
 
 So với bản Godot (export web ~30 MB engine + mỗi lá bài là một RigidBody, tạo toàn bộ deck cùng lúc):
 
 - Không framework, không build step. Toàn bộ HTML + CSS + JS ~90 KB (~26 KB gzip).
-- Ảnh PNG 16-bit (~7 MB) → WebP vừa màn hình điện thoại (~147 KB); font OTF/TTF → WOFF2 subset tiếng Việt (~56 KB), preload.
+- Ảnh PNG 16-bit (~7 MB) → WebP vừa màn hình điện thoại (~147 KB); font → WOFF2 chỉ giữ Latin + tiếng Việt (~50 KB), preload.
 - Chỉ render 3 lá trên bàn cùng lúc; mọi chuyển động dùng `transform`/`opacity` trong **một** vòng `requestAnimationFrame`,
   vòng lặp tự ngủ khi không có gì chuyển động và khi tab bị ẩn.
 - Particle vẽ trên 1 canvas với sprite dựng sẵn + pool cố định, giới hạn DPR 1.5.
@@ -125,6 +136,7 @@ không bao giờ hiện giữa ván. Bấm "Lần sau nha" thì 3 ván sau mới
 
 - Hình nền, lá bài, nút: từ project Godot gốc.
 - Font: ZT Mota của [Zelow Type](https://www.fontspace.com/zt-mota-font-f91368) (bản Việt hóa 1FTV; tác giả phát hành miễn phí),
-  DVN Cinzel ([Cinzel Project](https://github.com/NDISCOVER/Cinzel), SIL Open Font License 1.1).
+  [Fraunces](https://github.com/undercasetype/Fraunces) (Undercase Type, SIL Open Font License 1.1) bản nghiêng, trục SOFT tối đa
+  cho tiêu đề và chữ trên lá bài ở các mode 18+.
 
 Chơi vui, uống có trách nhiệm. **Đã uống rượu bia, không lái xe.** Bạn chơi ngu đừng đổ tại bia rượu.

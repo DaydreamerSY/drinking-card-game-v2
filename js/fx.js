@@ -153,13 +153,15 @@ export class Particles {
     wake();
   }
 
-  /** hearts / lips / sparkles exploding from a point (card reveal in 18+ modes) */
-  burst(x, y, kinds, n = 18) {
+  /** hearts / lips / sparkles bursting outward from the card's edge (card reveal
+   *  in 18+ modes); starting on the rim keeps the card text readable */
+  burst(x, y, kinds, n = 18, rx = 0, ry = 0) {
     if (perf.lowPower) n = Math.ceil(n / 2);
     for (let i = 0; i < n; i++) {
-      const a = rand(0, TAU), sp = rand(180, 560);
+      const a = rand(0, TAU), sp = rand(160, 480);
       this.spawn({
-        kind: pick(kinds), move: "fly", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120,
+        kind: pick(kinds), move: "fly", x: x + Math.cos(a) * rx, y: y + Math.sin(a) * ry,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120,
         life: rand(0.8, 1.3), size: rand(16, 34), rot: rand(-0.5, 0.5), vr: rand(-2, 2),
       });
     }

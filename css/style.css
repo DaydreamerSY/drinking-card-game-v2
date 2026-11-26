@@ -11,10 +11,12 @@
   src: url("../assets/fonts/mota.woff2") format("woff2");
   font-display: swap;
 }
+/* Fraunces, soft italic (SOFT=100, WONK=1, wght 600) - SIL OFL 1.1.
+   The glyphs are already italic, so it is declared as a normal face to avoid fake slanting. */
 @font-face {
-  font-family: "Cinzel VN";
-  src: url("../assets/fonts/cinzel-vn-bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Fraunces Soft";
+  src: url("../assets/fonts/fraunces-soft-italic.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -41,7 +43,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
 
   --ui-font: "Mota", "Segoe UI", system-ui, sans-serif;
-  --title-font: "Cinzel VN", "Mota", Georgia, serif;
+  --title-font: "Fraunces Soft", "Mota", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -197,7 +199,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 .setup-h2 {
   margin: 8px 0 0;
   font-family: var(--title-font);
-  font-size: 18px;
+  font-size: 17px;
+  letter-spacing: .04em;
   color: var(--cyan);
   text-shadow: 0 0 10px var(--cyan);
 }
@@ -381,8 +384,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
   bottom: 16%;
   text-align: center;
   font-family: var(--title-font);
-  font-size: calc(var(--card-w) * .09);
-  letter-spacing: .12em;
+  font-size: calc(var(--card-w) * .1);
+  letter-spacing: .06em;
   color: #fff;
   text-shadow: 0 0 6px var(--pink), 0 0 16px var(--pink);
 }
@@ -801,3 +804,39 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 .donate-tip { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--ink-dim); }
 .donate-actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 4px; }
 .donate-actions .neon-btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- community card submissions ---------- */
+.home-links { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.end .link-btn { align-self: center; }
+.contribute-form { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; user-select: text; -webkit-user-select: text; }
+.form-note { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-dim); }
+.form-note b { color: var(--yellow); font-weight: 400; }
+.field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; position: relative; }
+.field > span { font-size: 14px; color: #fff; }
+.field-row { display: flex; gap: 10px; }
+.field textarea, .field select, .field input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* >= 16px stops iOS from zooming in on focus */
+  color: #fff;
+  background: rgba(255, 255, 255, .06);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.field select { appearance: none; -webkit-appearance: none; padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%);
+  background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%;
+  background-size: 5px 5px; background-repeat: no-repeat; }
+.field select option { color: #111; }
+.field textarea:focus, .field select:focus, .field input:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 10px color-mix(in srgb, var(--pink) 40%, transparent); }
+.counter-hint { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--ink-dim); pointer-events: none; }
+.contribute-form .setup-actions a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (max-width: 380px) { .field-row { flex-direction: column; } }
+
+/* 18+ modes: card text in the soft italic too (sexy, still thick enough to read tipsy) */
+.app[data-adult] .card-text { font-family: var(--title-font); font-size: calc(var(--card-w) * .078); line-height: 1.3; }
+.app[data-adult] .card-text.len-m { font-size: calc(var(--card-w) * .069); }
+.app[data-adult] .card-text.len-l { font-size: calc(var(--card-w) * .061); }
+.app[data-adult] .card-text.len-xl { font-size: calc(var(--card-w) * .054); }

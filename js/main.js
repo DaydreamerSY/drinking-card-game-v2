@@ -4,6 +4,8 @@ import { buildDeck } from "./deck.js";
 import { TOLERANCES, drunkLevel, stageName } from "./drunk.js";
 import { Particles, Ambience, drunk, isAdult } from "./fx.js";
 import { CardController } from "./cards.js";
+import { submitCard, FORM_URL } from "./contribute.js";
+import { CATEGORIES } from "./content.js";
 
 const $ = (id) => document.getElementById(id);
 const app = $("app");
@@ -267,7 +269,7 @@ function sexyReveal() {
     kiss.classList.add("show");
   }
   const kinds = session.mode === "couple" ? ["lips", "heart", "heart", "sparkle"] : ["heart", "heart", "sparkle", "petal"];
-  particles.burst(cards.size.cx, cards.size.cy, kinds, 14 + Math.round(16 * drunk.e));
+  particles.burst(cards.size.cx, cards.size.cy, kinds, 14 + Math.round(16 * drunk.e), cards.size.w * 0.5, cards.size.h * 0.48);
   vibrate([35, 90, 35]);
 }
 
@@ -453,6 +455,50 @@ $("btnPlay").addEventListener("click", async () => {
   setScreen("setup");
 });
 $("btnHomeDonate").addEventListener("click", () => openDonate(false));
+
+// ------------------------------------------------------------------ community submissions
+function openContribute() {
+  closeSheets();
+  if (!$("cCategory").options.length) {
+    $("cCategory").innerHTML = CATEGORIES.map((c) => `<option>${c}</option>`).join("");
+    const packs = ["Cơ bản", "Công sở", "18+", "Tới nái", "Couple"];
+    $("cPack").innerHTML = packs.map((p) => `<option>${p}</option>`).join("");
+    $("cOpenForm").href = FORM_URL;
+  }
+  if (session?.mode === "couple") $("cPack").value = "Couple";
+  else if (session?.mode === "toinai") $("cPack").value = "Tới nái";
+  openSheet("contribute");
+  setTimeout(() => $("cText").focus(), 250);
+}
+$("cText").addEventListener("input", (ev) => { $("cCount").textContent = ev.target.value.length; });
+let lastSubmit = 0;
+$("contributeForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const text = $("cText").value.replace(/\s+/g, " ").trim();
+  if (text.length < 10) return toast("Viết dài thêm chút nữa nhé (ít nhất 10 ký tự)");
+  if (Date.now() - lastSubmit < 15000) return toast("Từ từ thôi, đợi vài giây rồi gửi tiếp nhé!");
+  const btn = $("cSubmit");
+  btn.disabled = true;
+  btn.textContent = "Đang gửi...";
+  try {
+    await submitCard({
+      text, level: +$("cLevel").value, category: $("cCategory").value,
+      pack: $("cPack").value, nick: $("cNick").value.trim(),
+    });
+    lastSubmit = Date.now();
+    $("cText").value = "";
+    $("cCount").textContent = "0";
+    toast("Đã gửi! Tác giả sẽ duyệt rồi đưa vào game. Cảm ơn bạn ❤", 3200);
+  } catch {
+    toast("Gửi không được (mất mạng?). Thử lại hoặc bấm Mở Google Form nhé");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Gửi bài";
+  }
+});
+$("btnSetContribute").addEventListener("click", openContribute);
+$("btnHomeContribute").addEventListener("click", openContribute);
+$("btnEndContribute").addEventListener("click", openContribute);
 $("btnSetDonate").addEventListener("click", () => { closeSheets(); openDonate(false); });
 $("btnResume").addEventListener("click", resumeGame);
 $("btnSetupBack").addEventListener("click", () => setScreen("home"));
