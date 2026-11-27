@@ -1000,3 +1000,4 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 @media (prefers-reduced-motion: reduce) {
   .card .back-emblem *, .card .back-word { animation-iteration-count: 1 !important; }
 }
+.mug .foam { filter: drop-shadow(0 0 2px #fff); }

@@ -56,14 +56,14 @@ const mugSVG = (id) => `
       <g clip-path="url(#mug-${id})">
         <g class="beer">
           <rect x="10" y="14" width="34" height="46" fill="#ffae2b" opacity=".9"/>
-          <rect x="10" y="14" width="34" height="5" fill="#fff3c4" opacity=".95"/>
+          <rect x="10" y="14" width="34" height="6" fill="#fff" opacity=".95"/>
           <circle class="bub b1" cx="20" cy="54" r="1.6"/><circle class="bub b2" cx="27" cy="56" r="1.2"/>
           <circle class="bub b3" cx="34" cy="53" r="1.4"/><circle class="bub b4" cx="23" cy="57" r="1"/>
         </g>
       </g>
       <path d="M12 16h30v38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M42 24h6a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-6" fill="none" stroke="currentColor" stroke-width="3.5"/>
-      <path class="foam" d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <path class="foam" d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
     </g>
   </svg>`;
 const BACKS = {
