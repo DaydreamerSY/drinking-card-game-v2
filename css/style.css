@@ -1008,3 +1008,35 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
   12% { opacity: 1; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* foam bubbles up and spills down the glass on every clink-shake (same 1.8 s loop as the bounce) */
+.mug .foam-boil { transform-box: fill-box; transform-origin: 50% 100%; }
+.mug .drip line { stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.mug .drip circle { fill: #fff; opacity: 0; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .foam-boil { animation: foam-boil 1.8s ease-in-out 1.7s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .drip line { animation: drip-line 1.8s ease-in 1.7s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .drip circle { animation: drip-drop 1.8s ease-in 1.7s infinite; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .d2 > * { animation-delay: 1.78s; }
+.card.is-top:not(.is-front):not(.is-flipping) .mug .d3 > * { animation-delay: 1.74s; }
+@keyframes foam-boil {
+  0%, 36% { transform: scale(1); }
+  42% { transform: scale(1.12, 1.18); }
+  48% { transform: scale(1.04, 1.08); }
+  54% { transform: scale(1.1, 1.15); }
+  62% { transform: scale(1.02); }
+  70%, 100% { transform: scale(1); }
+}
+@keyframes drip-line {
+  0%, 40% { stroke-dashoffset: 1; opacity: 0; }
+  42% { opacity: 1; }
+  72% { stroke-dashoffset: 0; opacity: 1; }
+  80% { stroke-dashoffset: 0; opacity: .9; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes drip-drop {
+  0%, 40% { transform: translateY(0); opacity: 0; }
+  42% { opacity: 1; }
+  72% { transform: translateY(var(--len)); opacity: 1; }
+  86% { transform: translateY(calc(var(--len) + 3px)); opacity: .8; }
+  94%, 100% { transform: translateY(calc(var(--len) + 4px)); opacity: 0; }
+}

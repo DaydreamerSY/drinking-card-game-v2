@@ -64,8 +64,16 @@ const mugSVG = (id) => `
       <path d="M12 16h30v38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M42 24h6a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-6" fill="none" stroke="currentColor" stroke-width="3.5"/>
       <g class="foam">
-        <rect x="14" y="14.5" width="26" height="6.5" fill="#fff"/>
-        <path d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        <g class="foam-boil">
+          <rect x="14" y="14.5" width="26" height="6.5" fill="#fff"/>
+          <path d="M10 16c0-6 5-9 9-8 2-4 9-5 12-1 4-2 10 0 11 5 3 0 4 2 4 4z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <!-- foam that spills over the rim and runs down the glass while the mug shakes -->
+      <g class="drips">
+        <g class="drip d1" style="--len:19px"><line x1="12.5" y1="16" x2="12.5" y2="35" pathLength="1"/><circle cx="12.5" cy="16" r="2.2"/></g>
+        <g class="drip d2" style="--len:13px"><line x1="22" y1="18" x2="22" y2="31" pathLength="1"/><circle cx="22" cy="18" r="1.9"/></g>
+        <g class="drip d3" style="--len:16px"><line x1="35" y1="17" x2="35" y2="33" pathLength="1"/><circle cx="35" cy="17" r="2.1"/></g>
       </g>
     </g>
   </svg>`;
