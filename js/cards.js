@@ -496,7 +496,7 @@ export class CardController {
 
   // ---------------------------------------------------------------- swipe teaser
   // After 10 s on the content face without a swipe, the card leans toward one
-  // side and springs back, with a glowing "Vuốt đi!" streak. Repeats every 6 s,
+  // side and springs back, with a glowing "Vuốt đi!" streak. Repeats every 3 s,
   // alternating sides, until the player touches the card.
   armNudge(delay = 10000, keepHint = false) {
     clearTimeout(this.nudgeTimer);
@@ -526,7 +526,7 @@ export class CardController {
       void h.offsetWidth; // restart the CSS animation
       h.classList.add("show", dir > 0 ? "right" : "left");
     }
-    this.armNudge(6000, true);
+    this.armNudge(3000, true);
   }
 
   endFlip(v) {
