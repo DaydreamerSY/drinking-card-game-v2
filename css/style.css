@@ -1003,8 +1003,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 .mug .foam { transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 0 2px #fff); }
 /* after the pour the white head rises from the beer surface and overflows the rim */
 .card.is-top:not(.is-front):not(.is-flipping) .mug .foam { animation: foam-rise .55s cubic-bezier(.2, .8, .3, 1.25) 1.1s both; }
-@keyframes foam-rise {
-  from { transform: scaleY(0); opacity: 0; }
-  25% { opacity: 1; }
-  to { transform: scaleY(1); opacity: 1; }
+@keyframes foam-rise {                /* swells out of the beer: anchored at its bottom centre */
+  from { transform: scale(.3); opacity: 0; }
+  12% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
 }
