@@ -11,6 +11,7 @@ import { splitSpoiler } from "./content.js";
 import { smoothstep } from "./drunk.js";
 
 const rand = (a, b) => a + Math.random() * (b - a);
+const BLUR_FADE_DRUNK = 1.4; // seconds; tuned so blurred time is ~half of the old flow
 const DEPTH = 3; // cards rendered in the pile
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -326,6 +327,7 @@ export class CardController {
     const blur = e > 0.1 ? 1 + 7 * e : 0;
     v.text.style.transition = "none";
     v.text.style.filter = blur ? `blur(${blur.toFixed(1)}px)` : "";
+    v.unblurred = false;
     this.vibrate?.(12);
     wake();
   }
@@ -474,6 +476,9 @@ export class CardController {
         if (seg.burp && !seg.burped) { seg.burped = true; this.onBurp?.(seg.burp); }
         const x = Math.min(1, plan.t / seg.dur);
         v.s.fa = seg.from + (seg.to - seg.from) * seg.ease(x);
+        // very drunk (> 50%): start clearing the blur the moment the text side
+        // turns into view instead of after the wobble -> text readable ~2x sooner
+        if (seg.main && drunk.e > 0.5 && !v.unblurred && v.s.fa > 90) this.unblur(v, BLUR_FADE_DRUNK);
         const arc = Math.sin(Math.PI * Math.min(1, x));
         v.s.lift = arc * (0.06 + 0.08 * drunk.e);
         v.s.tx = plan.tiltX * arc;
@@ -529,14 +534,20 @@ export class CardController {
     this.armNudge(3000, true);
   }
 
+  /** fade the "blurry eyes" off the card text over `sec` seconds */
+  unblur(v, sec) {
+    v.unblurred = true;
+    v.text.style.transition = `filter ${sec}s ease-out`;
+    v.text.style.filter = "";
+  }
+
   endFlip(v) {
     v.s.fa = 180;
     v.s.tx = 0;
     v.mode = "settle";
     v.front = true;
     v.flipPlan = null;
-    v.text.style.transition = "filter .8s ease-out";
-    v.text.style.filter = "";
+    if (!v.unblurred) this.unblur(v, 0.8);
     v.el.classList.remove("is-flipping");
     v.el.classList.add("is-front");
     this.armNudge();
